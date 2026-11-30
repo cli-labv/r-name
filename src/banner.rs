@@ -20,6 +20,10 @@ pub fn print_banner() {
     println!("{}╭{}╮{}", color, line, reset);
     println!("{}│  {} {}  │{}", color, APP_NAME, APP_VERSION, reset);
     println!("{}╰{}╯{}", color, line, reset);
-    println!("{}  renombrador masivo de archivos{}", if color_enabled() { "\x1b[2;37m" } else { "" }, reset);
+    println!(
+        "{}  renombrador masivo de archivos{}",
+        if color_enabled() { "\x1b[2;37m" } else { "" },
+        reset
+    );
     println!();
 }

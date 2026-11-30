@@ -178,7 +178,10 @@ pub fn series_folder(path: &Path, root: &Path) -> Option<String> {
 
 /// Nombres de las series detectadas, ordenados y sin duplicados.
 pub fn detected_series(files: &[PathBuf], root: &Path) -> Vec<String> {
-    let mut names: Vec<String> = files.iter().filter_map(|p| series_folder(p, root)).collect();
+    let mut names: Vec<String> = files
+        .iter()
+        .filter_map(|p| series_folder(p, root))
+        .collect();
     names.sort();
     names.dedup();
     names
@@ -197,10 +200,10 @@ fn sort_files(files: &mut [PathBuf], sort_by: SortOrder) {
     match sort_by {
         SortOrder::Name => files.sort(),
         SortOrder::NameDesc => files.sort_by(|a, b| b.cmp(a)),
-        SortOrder::CreatedAsc => files.sort_by(|a, b| file_time(a).cmp(&file_time(b))),
-        SortOrder::CreatedDesc => files.sort_by(|a, b| file_time(b).cmp(&file_time(a))),
-        SortOrder::ModifiedAsc => files.sort_by(|a, b| mtime(a).cmp(&mtime(b))),
-        SortOrder::ModifiedDesc => files.sort_by(|a, b| mtime(b).cmp(&mtime(a))),
+        SortOrder::CreatedAsc => files.sort_by_key(|p| file_time(p)),
+        SortOrder::CreatedDesc => files.sort_by_key(|p| std::cmp::Reverse(file_time(p))),
+        SortOrder::ModifiedAsc => files.sort_by_key(|p| mtime(p)),
+        SortOrder::ModifiedDesc => files.sort_by_key(|p| std::cmp::Reverse(mtime(p))),
     }
 }
 

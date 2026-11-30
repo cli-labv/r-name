@@ -1,5 +1,5 @@
-use regex::Regex;
 use r_name::rules::{self, CaseMode, RuleSet};
+use regex::Regex;
 use std::path::Path;
 
 fn rs(replaces: Vec<(Regex, String)>, case: CaseMode, trim: bool) -> RuleSet {
@@ -40,7 +40,10 @@ fn test_trim_cleans_spaces_and_weird_chars() {
     assert_eq!(rules::clean("--##--"), "");
     assert_eq!(rules::clean("a-b"), "a-b");
     let rules = rs(vec![], CaseMode::None, true);
-    assert_eq!(rules.apply(Path::new(" informe  final #2.pdf")), "informe-final-2");
+    assert_eq!(
+        rules.apply(Path::new(" informe  final #2.pdf")),
+        "informe-final-2"
+    );
 }
 
 #[test]

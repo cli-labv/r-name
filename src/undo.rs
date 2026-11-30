@@ -57,9 +57,10 @@ pub fn undo(log_path: &Path) -> Result<UndoReport, String> {
             continue;
         }
         if e.origen.exists() {
-            report
-                .errors
-                .push(format!("ya existe {}: no se sobrescribe", e.origen.display()));
+            report.errors.push(format!(
+                "ya existe {}: no se sobrescribe",
+                e.origen.display()
+            ));
             continue;
         }
         match fs::rename(&e.destino, &e.origen) {

@@ -1,7 +1,7 @@
 use clap::Parser;
 use r_name::cli::{Args, Command};
-use r_name::{banner, clean, paths, rules, ui};
 use r_name::rules::{CaseMode, SortOrder};
+use r_name::{banner, clean, paths, rules, ui};
 
 fn main() {
     banner::print_banner();

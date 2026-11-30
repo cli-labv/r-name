@@ -1,5 +1,5 @@
 use crate::paths;
-use crate::rename::{self, build_season_plan, RenamePlan, season_number};
+use crate::rename::{self, build_season_plan, season_number, RenamePlan};
 use crate::rules::{CaseMode, RuleSet, SortOrder};
 use crate::table::{Align, Table};
 use crate::undo::{self, LogEntry, UndoLog};
@@ -77,7 +77,10 @@ pub fn interactive_menu(root: PathBuf) -> io::Result<()> {
 
     let files = spin_during("Escaneando archivos", || scan(&root));
     if files.is_empty() {
-        println!("{}", style("Sin archivos para renombrar en la carpeta actual.").yellow());
+        println!(
+            "{}",
+            style("Sin archivos para renombrar en la carpeta actual.").yellow()
+        );
         return Ok(());
     }
 
@@ -85,9 +88,15 @@ pub fn interactive_menu(root: PathBuf) -> io::Result<()> {
     let total: usize = counts.values().sum();
 
     println!();
-    println!("{}", style(format!("📁 Archivos encontrados: {total}")).bold());
+    println!(
+        "{}",
+        style(format!("📁 Archivos encontrados: {total}")).bold()
+    );
     for (folder, n) in &counts {
-        println!("   └─ {folder}: {n} archivo{}", if *n > 1 { "s" } else { "" });
+        println!(
+            "   └─ {folder}: {n} archivo{}",
+            if *n > 1 { "s" } else { "" }
+        );
     }
     println!();
 
@@ -141,6 +150,25 @@ fn common_ancestor(paths: &[&Path]) -> Option<PathBuf> {
     Some(common)
 }
 
+/// Título por defecto: carpeta superior de temporadas o, si todos los archivos
+/// están dentro de una única carpeta de serie, el nombre de esa carpeta.
+fn detect_title(files: &[PathBuf], root: &Path) -> String {
+    if let Some(name) = detect_common_parent(files, root)
+        .as_ref()
+        .and_then(|p| p.file_name())
+        .map(|s| s.to_string_lossy().into_owned())
+    {
+        return name;
+    }
+
+    let series = rename::detected_series(files, root);
+    if series.len() == 1 {
+        series[0].clone()
+    } else {
+        String::from("episodio")
+    }
+}
+
 /// Detecta la carpeta superior común que agrupa a todas las carpetas de temporada.
 /// Ej: si hay root/re zero/t1/ y root/re zero/t2/, devuelve root/re zero.
 /// Si todo está directo en root (no hay carpeta superior), devuelve None.
@@ -171,10 +199,7 @@ fn detect_common_parent(files: &[PathBuf], root: &Path) -> Option<PathBuf> {
     // subir un nivel para obtener la carpeta de la serie.
     let mut candidate = common;
     while candidate != root {
-        let name = candidate
-            .file_name()
-            .and_then(|s| s.to_str())
-            .unwrap_or("");
+        let name = candidate.file_name().and_then(|s| s.to_str()).unwrap_or("");
         if season_number(name).is_none() {
             break;
         }
@@ -207,10 +232,7 @@ fn season_flow(theme: &ColorfulTheme, root: &Path, files: &[PathBuf]) -> io::Res
         );
         String::from("episodio")
     } else {
-        let default_title = detect_common_parent(files, root)
-            .as_ref()
-            .and_then(|p| p.file_name().map(|s| s.to_string_lossy().into_owned()))
-            .unwrap_or_else(|| String::from("episodio"));
+        let default_title = detect_title(files, root);
 
         let title: String = Input::with_theme(theme)
             .with_prompt("Título de la serie")
@@ -251,7 +273,9 @@ fn season_flow(theme: &ColorfulTheme, root: &Path, files: &[PathBuf]) -> io::Res
     };
 
     // 3. Generar plan: {episodio} {titulo}.{ext} dentro de cada temporada
-    let plan = spin_during("Generando plan", || build_season_plan(files, root, &title, sort_by));
+    let plan = spin_during("Generando plan", || {
+        build_season_plan(files, root, &title, sort_by)
+    });
 
     for s in &plan.skipped {
         eprintln!("{}", style(format!("  - {s}")).red());
@@ -287,7 +311,10 @@ fn season_flow(theme: &ColorfulTheme, root: &Path, files: &[PathBuf]) -> io::Res
         eprintln!("{}", style(format!("  - {e}")).red());
     }
     if report.renamed > 0 {
-        println!("{}", style(format!("Renombrados {} archivos.", report.renamed)).green());
+        println!(
+            "{}",
+            style(format!("Renombrados {} archivos.", report.renamed)).green()
+        );
     } else {
         println!("{}", style("No se pudo renombrar nada.").red());
     }
@@ -305,16 +332,25 @@ pub fn run_season_direct(
 
     let files = spin_during("Escaneando archivos", || scan(&root));
     if files.is_empty() {
-        println!("{}", style("Sin archivos para renombrar en la carpeta actual.").yellow());
+        println!(
+            "{}",
+            style("Sin archivos para renombrar en la carpeta actual.").yellow()
+        );
         return Ok(());
     }
 
     let counts = summarize(&files, &root);
     let total: usize = counts.values().sum();
     println!();
-    println!("{}", style(format!("📁 Archivos encontrados: {total}")).bold());
+    println!(
+        "{}",
+        style(format!("📁 Archivos encontrados: {total}")).bold()
+    );
     for (folder, n) in &counts {
-        println!("   └─ {folder}: {n} archivo{}", if *n > 1 { "s" } else { "" });
+        println!(
+            "   └─ {folder}: {n} archivo{}",
+            if *n > 1 { "s" } else { "" }
+        );
     }
     println!();
 
@@ -332,10 +368,7 @@ pub fn run_season_direct(
     }
 
     // Título: del .env o detectado de carpeta superior
-    let default_title = detect_common_parent(&files, &root)
-        .as_ref()
-        .and_then(|p| p.file_name().map(|s| s.to_string_lossy().into_owned()))
-        .unwrap_or_else(|| String::from("episodio"));
+    let default_title = detect_title(&files, &root);
 
     let title = title.unwrap_or(default_title);
     if title.trim().is_empty() {
@@ -343,7 +376,9 @@ pub fn run_season_direct(
         return Ok(());
     }
 
-    let plan = spin_during("Generando plan", || build_season_plan(&files, &root, &title, sort_by));
+    let plan = spin_during("Generando plan", || {
+        build_season_plan(&files, &root, &title, sort_by)
+    });
 
     for s in &plan.skipped {
         eprintln!("{}", style(format!("  - {s}")).red());
@@ -379,7 +414,10 @@ pub fn run_season_direct(
         eprintln!("{}", style(format!("  - {e}")).red());
     }
     if report.renamed > 0 {
-        println!("{}", style(format!("Renombrados {} archivos.", report.renamed)).green());
+        println!(
+            "{}",
+            style(format!("Renombrados {} archivos.", report.renamed)).green()
+        );
     } else {
         println!("{}", style("No se pudo renombrar nada.").red());
     }
@@ -469,7 +507,10 @@ fn execute_plan(
     print_plan(&plan, root);
 
     if dry_run {
-        println!("{}", style("Simulación (dry-run): no se aplicó nada.").yellow());
+        println!(
+            "{}",
+            style("Simulación (dry-run): no se aplicó nada.").yellow()
+        );
         return Ok(());
     }
     if !yes && io::stdin().is_terminal() && !confirm(plan.entries.len())? {
@@ -496,7 +537,10 @@ fn execute_plan(
         eprintln!("{}", style(format!("  - {e}")).red());
     }
     if report.renamed > 0 {
-        println!("{}", style(format!("Renombrados {} archivos.", report.renamed)).green());
+        println!(
+            "{}",
+            style(format!("Renombrados {} archivos.", report.renamed)).green()
+        );
     } else {
         println!("{}", style("No se pudo renombrar nada.").red());
     }
@@ -617,5 +661,22 @@ mod tests {
         ];
         let result = detect_common_parent(&files, &root).unwrap();
         assert_eq!(result, p("/home/user/input/serie"));
+    }
+
+    #[test]
+    fn test_detect_title_single_folder_without_seasons() {
+        let root = p("/home/user/input");
+        let files = vec![
+            p("/home/user/input/ana/1.mkv"),
+            p("/home/user/input/ana/2.mkv"),
+        ];
+        assert_eq!(detect_title(&files, &root), "ana");
+    }
+
+    #[test]
+    fn test_detect_title_files_at_root_falls_back_to_episodio() {
+        let root = p("/home/user/input");
+        let files = vec![p("/home/user/input/1.mkv"), p("/home/user/input/2.mkv")];
+        assert_eq!(detect_title(&files, &root), "episodio");
     }
 }

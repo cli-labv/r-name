@@ -1,6 +1,6 @@
-use regex::Regex;
 use r_name::rename::{build_plan, build_season_plan, execute};
 use r_name::rules::{CaseMode, RuleSet, SortOrder};
+use regex::Regex;
 use std::fs;
 use std::path::PathBuf;
 
@@ -37,7 +37,13 @@ fn test_number_and_ext() {
     let names: Vec<String> = plan
         .entries
         .iter()
-        .map(|e| e.destino.file_name().unwrap().to_string_lossy().into_owned())
+        .map(|e| {
+            e.destino
+                .file_name()
+                .unwrap()
+                .to_string_lossy()
+                .into_owned()
+        })
         .collect();
     assert_eq!(names, vec!["a_0001.md", "b_0002.md"]);
 
@@ -62,7 +68,13 @@ fn test_collision_between_two_sources_gets_suffix() {
     let names: Vec<String> = plan
         .entries
         .iter()
-        .map(|e| e.destino.file_name().unwrap().to_string_lossy().into_owned())
+        .map(|e| {
+            e.destino
+                .file_name()
+                .unwrap()
+                .to_string_lossy()
+                .into_owned()
+        })
         .collect();
     assert_eq!(names, vec!["f.txt", "f (1).txt"]);
 }
@@ -137,7 +149,13 @@ fn test_season_plan_naming() {
     let mut names: Vec<String> = plan
         .entries
         .iter()
-        .map(|e| e.destino.file_name().unwrap().to_string_lossy().into_owned())
+        .map(|e| {
+            e.destino
+                .file_name()
+                .unwrap()
+                .to_string_lossy()
+                .into_owned()
+        })
         .collect();
     names.sort();
 
@@ -185,7 +203,12 @@ fn test_season_plan_uses_one_title_per_series() {
                 .unwrap()
                 .to_string_lossy()
                 .into_owned();
-            let name = e.destino.file_name().unwrap().to_string_lossy().into_owned();
+            let name = e
+                .destino
+                .file_name()
+                .unwrap()
+                .to_string_lossy()
+                .into_owned();
             (folder, name)
         })
         .collect();
@@ -213,10 +236,19 @@ fn test_season_plan_loose_files_are_season_one() {
     let names: Vec<String> = plan
         .entries
         .iter()
-        .map(|e| e.destino.file_name().unwrap().to_string_lossy().into_owned())
+        .map(|e| {
+            e.destino
+                .file_name()
+                .unwrap()
+                .to_string_lossy()
+                .into_owned()
+        })
         .collect();
     assert_eq!(names, vec!["1 serie.mkv", "2 serie.mkv"]);
-    assert!(plan.entries.iter().all(|e| e.destino.parent() == Some(root)));
+    assert!(plan
+        .entries
+        .iter()
+        .all(|e| e.destino.parent() == Some(root)));
 }
 
 #[test]
@@ -233,10 +265,19 @@ fn test_season_plan_folder_without_number_is_season_one() {
     let names: Vec<String> = plan
         .entries
         .iter()
-        .map(|e| e.destino.file_name().unwrap().to_string_lossy().into_owned())
+        .map(|e| {
+            e.destino
+                .file_name()
+                .unwrap()
+                .to_string_lossy()
+                .into_owned()
+        })
         .collect();
     assert_eq!(names, vec!["1 titulo.mkv", "2 titulo.mkv"]);
-    assert!(plan.entries.iter().all(|e| e.destino.parent() == Some(folder.as_path())));
+    assert!(plan
+        .entries
+        .iter()
+        .all(|e| e.destino.parent() == Some(folder.as_path())));
 }
 
 #[test]
@@ -255,7 +296,13 @@ fn test_season_plan_multiple_series_without_season_folders() {
     let names: Vec<String> = plan
         .entries
         .iter()
-        .map(|e| e.destino.file_name().unwrap().to_string_lossy().into_owned())
+        .map(|e| {
+            e.destino
+                .file_name()
+                .unwrap()
+                .to_string_lossy()
+                .into_owned()
+        })
         .collect();
     assert_eq!(names, vec!["1 alpha.mkv", "1 beta.mkv"]);
 }

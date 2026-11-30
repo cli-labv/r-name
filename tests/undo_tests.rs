@@ -1,7 +1,7 @@
-use regex::Regex;
 use r_name::rename::{build_plan, execute};
 use r_name::rules::{CaseMode, RuleSet};
 use r_name::undo::{undo, write_log, UndoLog};
+use regex::Regex;
 use std::fs;
 use std::path::PathBuf;
 

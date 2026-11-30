@@ -78,7 +78,7 @@ pub fn load_env() {
             continue;
         }
         if std::env::var(key).is_err() {
-            let _ = std::env::set_var(key, value);
+            std::env::set_var(key, value);
         }
     }
 }

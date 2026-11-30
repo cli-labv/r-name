@@ -91,8 +91,6 @@ Aplica directo sin pedir confirmación. Muestra una vista previa informativa (so
 > Con varias series se usa el nombre de cada carpeta; sin carpetas de temporada, todo se trata como temporada 1 en el mismo sitio.
 
 ## 🗂️ Estructura
-
-## 🗂️ Estructura
 ```
 r-name/
 ├── input/   ← archivos a renombrar (por defecto)

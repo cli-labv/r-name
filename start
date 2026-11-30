@@ -3,7 +3,15 @@
 set -eu
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
-BIN="$DIR/dist/r-name-linux-x86_64"
+case "$(uname -s 2>/dev/null || echo unknown)" in
+    MINGW* | MSYS* | CYGWIN*) BIN_NAME="r-name.exe" ;;
+    *) BIN_NAME="r-name" ;;
+esac
+BIN="$DIR/dist/$BIN_NAME"
+SRC="$DIR/target/release/r-name"
+case "$BIN_NAME" in
+    *.exe) SRC="$SRC.exe" ;;
+esac
 LOG="$DIR/.cargo-build.log"
 FLAG="$DIR/.cargo-ready"
 
@@ -18,8 +26,20 @@ else
     RESET="\033[0m"
 fi
 
+# Recompila si falta el binario o si las fuentes son más nuevas que él.
+needs_build=0
 if [ ! -x "$BIN" ]; then
-    echo "· compilando (solo la primera vez)…"
+    needs_build=1
+elif find "$DIR/src" "$DIR/Cargo.toml" "$DIR/Cargo.lock" -newer "$BIN" 2>/dev/null | grep -q .; then
+    needs_build=1
+fi
+
+if [ "$needs_build" -eq 1 ]; then
+    if [ -x "$BIN" ]; then
+        echo "· cambios detectados: recompilando…"
+    else
+        echo "· compilando (solo la primera vez)…"
+    fi
     rm -f "$FLAG" "$LOG"
 
     # Compilar en segundo plano; salida completa oculta en un log
@@ -52,7 +72,8 @@ if [ ! -x "$BIN" ]; then
     printf "\r\x1b[K%s%s✔ Compilado con éxito.%s\n" "$BOLD$GREEN" "" "$RESET"
 
     mkdir -p "$DIR/dist"
-    cp "$DIR/target/release/r-name" "$BIN"
+    cp "$SRC" "$BIN"
+    chmod +x "$BIN" 2>/dev/null || true
 fi
 
 R_NAME_HOME="$DIR"
