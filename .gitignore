@@ -1,6 +1,8 @@
 # ── Build y dependencias descargables (se obtienen con `cargo build`) ──
 /target
 /dist
+.cargo-build.log
+.cargo-ready
 
 # ── Datos locales de la app: nunca al repo ──
 /json
