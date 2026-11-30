@@ -14,6 +14,7 @@ pub enum SortOrder {
     #[default]
     Name,
     NameDesc,
+    CreatedAsc,
     CreatedDesc,
     ModifiedAsc,
     ModifiedDesc,

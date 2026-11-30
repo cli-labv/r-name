@@ -229,7 +229,8 @@ fn season_flow(theme: &ColorfulTheme, root: &Path, files: &[PathBuf]) -> io::Res
     let order_options = [
         "Nombre (ascendente)",
         "Nombre (descendente)",
-        "Fecha creación (reciente primero)",
+        "Fecha creación (ascendente)",
+        "Fecha creación (descendente)",
         "Fecha modificación (ascendente)",
         "Fecha modificación (descendente)",
     ];
@@ -242,9 +243,10 @@ fn season_flow(theme: &ColorfulTheme, root: &Path, files: &[PathBuf]) -> io::Res
 
     let sort_by = match order_idx {
         1 => SortOrder::NameDesc,
-        2 => SortOrder::CreatedDesc,
-        3 => SortOrder::ModifiedAsc,
-        4 => SortOrder::ModifiedDesc,
+        2 => SortOrder::CreatedAsc,
+        3 => SortOrder::CreatedDesc,
+        4 => SortOrder::ModifiedAsc,
+        5 => SortOrder::ModifiedDesc,
         _ => SortOrder::Name,
     };
 

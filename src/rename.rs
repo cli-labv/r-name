@@ -197,6 +197,7 @@ fn sort_files(files: &mut [PathBuf], sort_by: SortOrder) {
     match sort_by {
         SortOrder::Name => files.sort(),
         SortOrder::NameDesc => files.sort_by(|a, b| b.cmp(a)),
+        SortOrder::CreatedAsc => files.sort_by(|a, b| file_time(a).cmp(&file_time(b))),
         SortOrder::CreatedDesc => files.sort_by(|a, b| file_time(b).cmp(&file_time(a))),
         SortOrder::ModifiedAsc => files.sort_by(|a, b| mtime(a).cmp(&mtime(b))),
         SortOrder::ModifiedDesc => files.sort_by(|a, b| mtime(b).cmp(&mtime(a))),

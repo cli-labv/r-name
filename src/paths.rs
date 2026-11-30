@@ -88,6 +88,7 @@ pub fn parse_sort_order(value: &str) -> SortOrder {
     match value.trim().to_lowercase().as_str() {
         "name" => SortOrder::Name,
         "name-desc" | "namedesc" => SortOrder::NameDesc,
+        "created-asc" | "createdasc" => SortOrder::CreatedAsc,
         "created-desc" | "createddesc" => SortOrder::CreatedDesc,
         "modified-asc" | "modifiedasc" => SortOrder::ModifiedAsc,
         "modified-desc" | "modifieddesc" => SortOrder::ModifiedDesc,

@@ -48,7 +48,7 @@ El menú es directo, con pocas preguntas y orientado al objetivo:
 
 1. **Resumen** → se muestra cuántos archivos hay y cómo se distribuyen por carpeta (t1, t2, …).
 2. **Elegir modo**:
-   - **Renombrar por temporada (carpetas)** → ideal para series. Detecta automáticamente si hay una carpeta superior que agrupe a todas las temporadas (ej. `re zero/` con `t1/`, `t2/` dentro) y usa su nombre como título por defecto (placeholder dinámico). Pedís el **título de la serie** (una pregunta) y el **orden de renombrado** (nombre asc/desc, fecha creación reciente primero, fecha modificación asc/desc).
+   - **Renombrar por temporada (carpetas)** → ideal para series. Detecta automáticamente si hay una carpeta superior que agrupe a todas las temporadas (ej. `re zero/` con `t1/`, `t2/` dentro) y usa su nombre como título por defecto (placeholder dinámico). Pedís el **título de la serie** (una pregunta) y el **orden de renombrado** (nombre asc/desc, fecha creación asc/desc, fecha modificación asc/desc).
      - Temporada 1 → `1 titulo.ext` (solo número de episodio al inicio, luego el título).
      - Temporada 2 en adelante → `t2 1 titulo.ext`, `t3 1 titulo.ext`… (indicador de temporada, número de episodio, luego el título).
      Se conserva la extensión original.
@@ -85,7 +85,7 @@ El menú es directo, con pocas preguntas y orientado al objetivo:
 ```
 Lee el archivo `.env` de la carpeta de la app:
 - `R_NAME_TITLE` → título de la serie. Si está vacío, se usa el nombre de la carpeta superior que agrupe a las temporadas (ej. `re zero`).
-- `R_NAME_SORT` → orden de episodios: `name`, `name-desc`, `created-desc`, `modified-asc`, `modified-desc` (por defecto `name`).
+- `R_NAME_SORT` → orden de episodios: `name`, `name-desc`, `created-asc`, `created-desc`, `modified-asc`, `modified-desc` (por defecto `name`).
 
 Aplica directo sin pedir confirmación. Muestra una vista previa informativa (solo nombres de archivo, sin rutas).
 > Con varias series se usa el nombre de cada carpeta; sin carpetas de temporada, todo se trata como temporada 1 en el mismo sitio.
